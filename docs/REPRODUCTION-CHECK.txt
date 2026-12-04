@@ -1,0 +1,10 @@
+公网独立复现测试码
+请完整复制 IF3 开头的一行，包含末尾 ck= 校验段。
+
+职场内卷：第 1 周首批 8 个工位
+{"A":{"overtimeBonus":6,"burnoutCost":3,"initialGrinders":4,"onTimeSubsidy":0,"seed":42},"B":{"overtimeBonus":6,"burnoutCost":3,"initialGrinders":4,"onTimeSubsidy":4,"seed":42}}
+IF3|I|6,3,4,4,42|gd<0|sub:0|-|ab=6,3,4,0|ck=fb15ecdc
+
+排队公平：第 71 秒首批 2 位顾客
+{"A":{"servers":2,"longRatio":30,"interval":5,"threshold":0,"seed":42},"B":{"servers":2,"longRatio":30,"interval":5,"threshold":45,"seed":42}}
+IF3|Q|2,30,5,45,42|wc==0|th:0|-|ab=2,30,5,0|ck=db46e847

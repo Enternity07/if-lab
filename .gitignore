@@ -1,0 +1,5 @@
+.taste-skill/
+node_modules/
+.env*
+!.env.example
+*.log

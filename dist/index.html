@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F9F5EC">
+  <meta name="description" content="如果实验室：先拆解前提与未建模变量，再做出预测、对比同种子单变量 A/B 演化、挑战有界最小干预并完成迁移检验。">
+  <title>如果实验室 — 可检验的观点草稿纸</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#stage-main">跳到实验主台</a>
+
+  <!-- Top Notebook Binder Strip -->
+  <header class="binder-bar">
+    <div class="binder-inner">
+      <a class="brand" href="./" aria-label="如果实验室首页">
+        <span class="brand-stamp">如果</span>
+        <span class="brand-name">实验室</span>
+      </a>
+
+      <nav class="world-tabs" id="world-tabs" aria-label="选择机制沙盘"></nav>
+
+      <div class="binder-actions">
+        <button class="ink-btn ink-btn-accent" id="open-claim-btn" type="button">✎ 贴观点</button>
+        <button class="ink-btn" id="open-notes-btn" type="button">笔记 <b id="notes-count">0</b></button>
+        <button class="ink-btn ink-btn-quiet desktop-import-btn" id="open-import-btn" type="button" title="导入 IF3 复现码或分享链接">导入码</button>
+        <button class="ink-btn ink-btn-quiet" id="open-ai-btn" type="button" title="编译器模式与连接设置">
+          <span class="status-dot" id="ai-dot"></span><span id="ai-mode-label">离线规则</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="stage-main" class="notebook-shell" tabindex="-1">
+    <!-- 5-Beat Inquiry Ribbon (Desktop/Tablet: single non-wrapping row, ZERO duplicate numbers!) -->
+    <nav class="step-ribbon" id="step-ribbon" aria-label="探索五步节奏">
+      <button class="step-node done" id="step-1" data-step-action="claim" type="button">
+        <span class="step-num" id="step-num-1">✓</span>
+        <span class="step-label">提出问题</span>
+      </button>
+      <span class="step-sep" aria-hidden="true">→</span>
+      <button class="step-node active" id="step-2" data-step-action="wager" type="button">
+        <span class="step-num" id="step-num-2">2</span>
+        <span class="step-label">做出预测</span>
+      </button>
+      <span class="step-sep" aria-hidden="true">→</span>
+      <button class="step-node" id="step-3" data-step-action="observe" type="button">
+        <span class="step-num" id="step-num-3">3</span>
+        <span class="step-label">观察变化</span>
+      </button>
+      <span class="step-sep" aria-hidden="true">→</span>
+      <button class="step-node" id="step-4" data-step-action="explain" type="button">
+        <span class="step-num" id="step-num-4">4</span>
+        <span class="step-label">解释原因</span>
+      </button>
+      <span class="step-sep" aria-hidden="true">→</span>
+      <button class="step-node" id="step-5" data-step-action="explore" type="button">
+        <span class="step-num" id="step-num-5">5</span>
+        <span class="step-label">尝试干预</span>
+      </button>
+    </nav>
+
+    <!-- Mobile Compact Single-Line Progress Strip (<=960px, releases vertical fold!) -->
+    <div class="step-mobile-bar" id="step-mobile-bar" aria-live="polite">
+      <span class="step-mobile-status" id="step-mobile-text">第 2/5 步 · 做出预测</span>
+      <button class="link-note action-link" id="mobile-import-trigger" type="button">导入复现码</button>
+    </div>
+
+    <!-- Unsupported / Clarification / Proxy Confirmation Banner -->
+    <section class="paper-panel unsupported-card" id="unsupported-card" hidden aria-live="polite">
+      <div class="verdict-top">
+        <div>
+          <span class="kicker-ink" id="unsupported-kicker">命题前提检查 · 暂不强行裁决</span>
+          <h2 class="verdict-title" id="unsupported-title">包含当前模型未建模的条件或结果</h2>
+        </div>
+        <div class="rubber-stamp neutral" id="unsupported-stamp">需要澄清</div>
+      </div>
+      <p class="verdict-summary" id="unsupported-reason"></p>
+      <div class="clarify-analysis" id="clarify-analysis" hidden></div>
+      <div class="clarify-proxies" id="clarify-proxies" hidden></div>
+      <div class="unsupported-actions">
+        <button class="ink-btn ink-btn-accent" id="retry-claim-btn" type="button">改写或换一条观点 ✎</button>
+        <button class="ink-btn" id="dismiss-unsupported-btn" type="button">回到当前沙盘</button>
+      </div>
+    </section>
+
+    <!-- Spread 1: Main Experiment Desk (Named Grid Areas adapt clean reading order per viewport & phase!) -->
+    <section class="spread spread-primary" id="spread-primary" aria-label="思想实验主台">
+      <!-- Area 1: Claim Provenance + Inspectable Parse Preview + Live Outcome Metric Switch -->
+      <div class="claim-banner">
+        <div class="claim-meta">
+          <div class="claim-badges">
+            <span class="pencil-tag" id="world-context">机制沙盘 · 8×8 空间演化博弈</span>
+            <span class="provenance-pill" id="provenance-pill">内置归纳示例</span>
+          </div>
+          <div class="claim-meta-actions">
+            <a class="link-note action-link" id="zhihu-source-link" href="https://www.zhihu.com/search?type=content&q=%E5%86%85%E5%8D%B7+%E5%9B%9A%E5%BE%92%E5%9B%B0%E5%A2%83" target="_blank" rel="noopener noreferrer">浏览知乎相关讨论检索 ↗</a>
+            <button class="link-note action-link" id="open-assumptions-btn" type="button">模型边界</button>
+            <button class="link-note action-link" id="edit-claim-inline" type="button">换观点 ✎</button>
+          </div>
+        </div>
+
+        <h1 class="claim-heading" id="claim-text">「大家都讨厌加班，只要多数人想准点下班，内卷就会逐渐消退。」</h1>
+
+        <!-- Inspectable Parse Preview Strip -->
+        <div class="parse-preview" id="parse-preview">
+          <div class="parse-summary-row">
+            <div class="predicate-bar" id="predicate-bar"></div>
+            <div class="parse-tools-right">
+              <label class="metric-switch-wrap" id="metric-switch-wrap">
+                <span>检验指标：</span>
+                <select id="metric-switch-select" aria-label="切换模型检验结果指标"></select>
+              </label>
+              <button class="link-note parse-toggle-btn action-link" id="toggle-parse-detail-btn" type="button" aria-expanded="false" aria-controls="parse-detail-panel">前提拆解 ▾</button>
+            </div>
+          </div>
+          <div class="parse-detail-panel" id="parse-detail-panel" hidden></div>
+        </div>
+
+        <p class="compile-note" id="compile-note" hidden></p>
+      </div>
+
+      <!-- Area 2: Visual Centerpiece (Interactive Canvas + Unified Exploration/Witness Annotation Below) -->
+      <div class="stage-col">
+        <div class="experiment-plate">
+          <div class="plate-mode-bar" id="plate-mode-bar" hidden>
+            <div class="plate-mode-pills">
+              <button type="button" class="mode-pill active" id="mode-single-btn">单世界视图</button>
+              <button type="button" class="mode-pill" id="mode-ab-btn" hidden>同种子 A/B 同步回放</button>
+            </div>
+            <button type="button" class="jump-pill diverge-jump-btn" id="jump-diverge-btn" hidden>★ 跳至首批分叉刻</button>
+          </div>
+
+          <div class="canvas-frame" id="canvas-frame">
+            <canvas id="sketch-canvas" role="img" aria-label="手绘动态思想实验画布"></canvas>
+          </div>
+
+          <div class="picked-strip" id="picked-chip" hidden>
+            <span id="picked-text"></span>
+            <button type="button" class="link-note action-link" id="clear-pick">清除高亮</button>
+          </div>
+
+          <div class="transport-bar">
+            <button class="ink-btn ink-btn-primary" id="play-btn" type="button" aria-label="播放或暂停推演">▶ 推演</button>
+            <button class="ink-btn ink-btn-icon" id="reset-time-btn" type="button" aria-label="回到起点" title="回到起点">↺</button>
+            <div class="scrubber-wrap">
+              <input type="range" id="time-slider" min="0" max="20" step="1" value="0" aria-label="拖动实验时间轴">
+              <div class="scrubber-meta">
+                <span id="time-readout">第 0 / 20 周</span>
+                <span id="witness-jumps" class="witness-jumps"></span>
+              </div>
+            </div>
+            <button class="ink-btn ink-btn-small" id="speed-btn" type="button" aria-label="切换播放速度">2×</button>
+            <button class="ink-btn ink-btn-quiet" id="open-inspect-btn" type="button" aria-label="查看个体清单并在画布高亮">个体清单</button>
+          </div>
+        </div>
+
+        <!-- Unified Post-Reveal Exploration Lens + Key Witness Caption Directly Under Canvas -->
+        <section class="paper-panel canvas-witness-strip" id="canvas-witness-strip" hidden aria-label="观察聚焦与关键个体">
+          <div class="witness-row-main">
+            <div class="witness-row-head">
+              <strong>关键个体：<span id="witness-name"></span></strong>
+              <span class="witness-badge" id="witness-badge"></span>
+              <button class="link-note action-link witness-jump-btn" id="focus-witness-btn" type="button">⌖ 聚焦瞬间</button>
+            </div>
+            <p class="witness-row-story" id="witness-story"></p>
+            <div class="witness-quick-bar" id="witness-quick-bar" hidden>
+              <button type="button" class="ink-btn ink-btn-accent witness-quick-btn" id="witness-diverge-btn" hidden>★ 看首批分叉</button>
+              <button type="button" class="ink-btn ink-btn-quiet witness-quick-btn" id="witness-try-patch-btn" hidden>去试规则对照 ↓</button>
+            </div>
+          </div>
+          <details class="lens-details" id="lens-details">
+            <summary>展开机制关注点</summary>
+            <div class="lens-inline" id="lens-inline"></div>
+          </details>
+        </section>
+      </div>
+
+      <!-- Area 3: Focused Right Column (Pre-Reveal Prediction / Post-Reveal Compact Conclusion + A/B Workbench Above Fold!) -->
+      <aside class="page-right" aria-label="预测、原因解释与干预实验">
+        <!-- Beat 2: Make Prediction (First-fold on ALL 3 viewports!) -->
+        <section class="paper-panel wager-card" id="wager-card">
+          <div class="wager-head">
+            <span class="kicker-ink">先做预测，再看沙盘怎么演化</span>
+            <button class="link-note action-link" id="skip-wager-btn" type="button">直接看结果 →</button>
+          </div>
+          <p class="wager-question" id="wager-question"></p>
+          <div class="wager-buttons">
+            <button class="stamp-choice choice-believe" id="wager-believe-btn" type="button"></button>
+            <button class="stamp-choice choice-doubt" id="wager-doubt-btn" type="button"></button>
+          </div>
+        </section>
+
+        <!-- Beat 3: Live Simulation In Progress -->
+        <section class="paper-panel running-card" id="running-card" hidden>
+          <div class="wager-head">
+            <span class="kicker-ink" id="running-wager-badge">已做预测 · 正在演化</span>
+            <button class="link-note action-link" id="jump-end-btn" type="button">跳到终局 →</button>
+          </div>
+          <p class="running-status" id="running-status">正在按确定性规则逐步推演…</p>
+          <div class="running-progress-track"><div class="running-progress-fill" id="running-progress-fill"></div></div>
+        </section>
+
+        <!-- Beat 4: Ultra-Compact Verdict Card (One Verdict -> One Insight -> 3 Numbers -> Quick Export/Draft) -->
+        <section class="paper-panel verdict-card" id="verdict-card" hidden>
+          <div class="verdict-top">
+            <div class="verdict-title-col">
+              <span class="kicker-ink" id="wager-result-tag">模拟结果与原因解释</span>
+              <h2 class="verdict-title" id="verdict-headline"></h2>
+            </div>
+            <div class="rubber-stamp" id="verdict-stamp">发现反例 !</div>
+          </div>
+          <div class="premise-scope-banner" id="premise-scope-banner"></div>
+          <p class="verdict-summary" id="verdict-summary"></p>
+          <div class="metric-strip" id="metric-strip"></div>
+          <div class="verdict-quick-actions">
+            <button class="ink-btn ink-btn-small-btn" id="verdict-export-btn" type="button">⬇ 导出 PNG</button>
+            <button class="ink-btn ink-btn-small-btn" id="copy-draft-btn" type="button">📋 复制知乎回复草稿</button>
+            <button class="link-note action-link" id="verdict-basis-btn" type="button">阈值依据</button>
+          </div>
+        </section>
+
+        <!-- Beat 5: Single-Variable A/B Intervention Workbench (Directly Above Desktop 900px Fold!) -->
+        <section class="margin-section workbench-section" id="intervention-workbench" hidden aria-label="规则干预与首批分叉对照">
+          <div class="workbench-tabs" role="tablist" aria-label="选择干预探索方式">
+            <button type="button" class="wb-tab active" id="tab-ab-btn" role="tab" aria-selected="true">单变量 A/B 对比</button>
+            <button type="button" class="wb-tab" id="tab-min-btn" role="tab" aria-selected="false">寻找最小干预</button>
+          </div>
+
+          <!-- Sub-panel A: Single-Variable A/B Counterfactual -->
+          <div class="wb-panel" id="panel-ab">
+            <p class="wb-hint">保留方案 1（原规则）全部条件与同一种子，只改 1 条规则形成方案 2：</p>
+            <div class="patch-chips" id="single-var-chips"></div>
+            <form id="patch-form" class="patch-form">
+              <input type="text" id="patch-input" maxlength="240" placeholder="例如：把加班惩罚提到 7 分，或给准点下班发 4 分保护补贴…" aria-label="用一句话修改世界规则">
+              <button class="ink-btn ink-btn-primary" type="submit" id="patch-submit">对照</button>
+            </form>
+            <p class="patch-feedback" id="patch-feedback" role="status"></p>
+
+            <div class="ab-diff-card" id="ab-diff-card" hidden>
+              <div class="ab-diff-head">
+                <span class="ab-change-tag" id="ab-change-line"></span>
+                <button class="link-note action-link" id="ab-playback-btn" type="button">▶ 同步回放全过程</button>
+              </div>
+              <button type="button" class="ink-btn ink-btn-accent ab-primary-cta" id="ab-primary-cta-btn"></button>
+              <p class="ab-first-div" id="ab-first-div"></p>
+              <p class="ab-diffusion-story" id="ab-diffusion-story"></p>
+            </div>
+          </div>
+
+          <!-- Sub-panel B: Bounded Minimal Intervention Challenge -->
+          <div class="wb-panel" id="panel-min" hidden>
+            <div class="min-meta-box">
+              <p class="wb-hint" id="min-scope-desc"></p>
+              <p class="min-formula" id="min-cost-formula"></p>
+              <div class="min-budget-row">
+                <label for="min-budget-slider">干预成本上限：<output id="min-budget-out">不限</output></label>
+                <input type="range" id="min-budget-slider" min="0" max="10" step="0.5" value="0" aria-label="设置最小干预成本预算上限（0为不限）">
+              </div>
+            </div>
+            <p class="min-user-status" id="min-user-status"></p>
+            <div class="min-actions">
+              <button type="button" class="ink-btn ink-btn-accent" id="run-min-search-btn">检索离散网格最小成本参考解</button>
+            </div>
+            <div class="min-result-box" id="min-result-box" hidden></div>
+          </div>
+        </section>
+
+        <!-- Progressive Disclosure Drawer: Full 4 Controls + Seed (Starts closed!) -->
+        <details class="sliders-drawer" id="sliders-drawer">
+          <summary>
+            <span>调节 4 项模型参数（种子 #<span id="seed-summary-val">42</span>）</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="control-head-btns">
+              <button class="link-note action-link" id="seed-roll-btn" type="button">换随机种子 #<span id="seed-val">42</span></button>
+              <button class="link-note action-link" id="reset-params-btn" type="button">恢复命题基准参数</button>
+            </div>
+            <div class="sliders-list" id="sliders-list"></div>
+          </div>
+        </details>
+      </aside>
+    </section>
+
+    <!-- Pre-prediction Anti-Spoiler Veil -->
+    <section class="spread-veil" id="spread2-veil">
+      <div class="paper-panel veil-card">
+        <div>
+          <span class="kicker-ink">先猜后验</span>
+          <h2 class="card-title">完成预测或推演后，可对比 5×5 参数翻转边界、做迁移测验并导出知乎讨论草稿与实验卡</h2>
+        </div>
+        <button class="ink-btn ink-btn-accent" id="unlock-spread2-btn" type="button">直接揭晓并解锁 →</button>
+      </div>
+    </section>
+
+    <!-- Spread 2: Progressive Disclosure Details (Transfer Quiz after intervention, Collapsed 5x5 + Trend, Export/Draft) -->
+    <section class="spread-unlocked" id="spread2-content" hidden aria-label="深入分析、理解检验与复现导出">
+      <!-- 5x5 Sensitivity Grid + Trend Chart inside Progressive <details> (Keeps revealed page compact!) -->
+      <details class="paper-panel calm-card disclosure-panel" id="phase-details">
+        <summary class="disclosure-summary">
+          <span>查看结论在哪些参数条件下翻转（5×5 多种子参数网格与演化曲线）</span>
+          <span class="phase-tally" id="phase-tally">5种子一致反例 18 · 种子分歧 2 · 一致支持 5</span>
+        </summary>
+        <div class="disclosure-body">
+          <div class="spread spread-secondary">
+            <div class="phase-card">
+              <p class="phase-summary" id="phase-summary"></p>
+              <div class="phase-layout">
+                <div class="phase-y-title" id="phase-y-label">Y轴</div>
+                <div class="phase-grid-area">
+                  <div class="phase-matrix-wrap">
+                    <div class="phase-y-ticks" id="phase-y-ticks"></div>
+                    <div class="phase-grid" id="phase-grid" role="grid" aria-label="5乘5多种子参数网格"></div>
+                  </div>
+                  <div class="phase-x-ticks" id="phase-x-ticks"></div>
+                  <div class="phase-x-title" id="phase-x-label">X轴</div>
+                </div>
+              </div>
+              <p class="phase-hint">图例：× = 5/5 抽样一致反例/未达 · ~ = 5 个种子结论分化 · ✓ = 5/5 抽样一致支持/达标（虚线框为翻转边界；带 * 表示修改了原命题锁定前提，点击任意格切换参数）。</p>
+            </div>
+
+            <div class="chart-card">
+              <div class="card-head-row">
+                <h2 class="card-title">演化过程曲线</h2>
+                <div class="chart-legend" id="chart-legend"></div>
+              </div>
+              <svg id="trend-svg" class="trend-svg" viewBox="0 0 420 155" role="img" aria-label="关键指标随时间变化折线图"></svg>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Transfer Understanding Quiz (Auto-opens once user explores an intervention!) -->
+      <details class="paper-panel calm-card disclosure-panel" id="quiz-details">
+        <summary class="disclosure-summary">
+          <span>理解检验 · 换一组没跑过的参数，你能预测对并说出适用前提吗？</span>
+          <span class="quiz-stat-pill" id="learning-log-stat">本机已完成 0 次迁移校验</span>
+        </summary>
+        <div class="disclosure-body" id="transfer-quiz-card">
+          <div class="quiz-grid">
+            <div class="quiz-col">
+              <p class="quiz-q" id="quiz-q1"></p>
+              <div class="quiz-opts" id="quiz-pred-opts"></div>
+            </div>
+            <div class="quiz-col">
+              <p class="quiz-q" id="quiz-q2"></p>
+              <div class="quiz-opts" id="quiz-premise-opts"></div>
+            </div>
+          </div>
+          <div class="quiz-foot">
+            <button type="button" class="ink-btn ink-btn-primary" id="quiz-submit-btn">核对答案并在沙盘实跑检验</button>
+          </div>
+          <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+        </div>
+      </details>
+
+      <!-- Export, Zhihu Reply Draft, Lossless IF3 Code & Developer Details -->
+      <section class="paper-panel calm-card share-card" aria-label="知乎讨论回流与无损复现">
+        <div class="card-head-row">
+          <div>
+            <span class="kicker-ink">带回原讨论 · 无损复现闭环</span>
+            <h2 class="card-title">导出 PNG 实验卡、生成知乎回复草稿或导回 IF3 复现码</h2>
+          </div>
+        </div>
+        <p class="share-desc">PNG 会根据复现码行数自动延展底栏，保证 100% 完整打印无截断；若导出 A/B 对照态，导回时将同时还原基准方案 1 与干预方案 2。</p>
+        <div class="share-actions">
+          <button class="ink-btn ink-btn-primary" id="export-png-btn" type="button">⬇ 导出实验卡 (PNG)</button>
+          <button class="ink-btn ink-btn-accent" id="share-draft-btn" type="button">📋 生成/复制知乎回复草稿</button>
+          <button class="ink-btn" id="copy-link-btn" type="button">↗ 复制完整 IF3 复现码</button>
+          <button class="ink-btn" id="save-note-btn" type="button">★ 存入笔记夹</button>
+        </div>
+
+        <div class="zhihu-draft-box" id="zhihu-draft-box" hidden>
+          <div class="draft-head">
+            <strong>知乎讨论回复草稿（已保留前提/代理假设）</strong>
+            <div class="draft-head-actions">
+              <label class="draft-opt"><input type="checkbox" id="draft-include-code"> 附带 IF3 码</label>
+              <button type="button" class="link-note action-link" id="draft-copy-code-btn">单独复制复现码</button>
+              <button type="button" class="link-note action-link" id="draft-hide-btn">收起</button>
+            </div>
+          </div>
+          <textarea id="zhihu-draft-text" rows="4" readonly aria-label="可复制的知乎讨论回复草稿"></textarea>
+        </div>
+
+        <form id="inline-import-form" class="import-bar">
+          <input type="text" id="import-code-input" placeholder="粘贴 PNG 上的多行 IF3|... 复现码或 #e= 链接（空白字符自动合并）" aria-label="输入复现码或分享链接还原实验">
+          <button class="ink-btn" id="import-code-btn" type="submit">还原实验</button>
+        </form>
+
+        <details class="tech-details">
+          <summary>查看计算与编译技术详情（供开发者与评委审查）</summary>
+          <div class="tech-details-body">
+            <p>1. <strong>双路语义闸门</strong>：无论使用离线规则还是 DeepSeek API（<code>thinking: {"type":"disabled"}</code> + 严格 Schema 校验），所有观点提交都会同时经过「可控前提（Cause）+ 可观测指标（Outcome）+ 代理假设确认」三关校验，禁止用排队指标硬判口味、工资等域外条件。</p>
+            <p>2. <strong>零幻觉分工</strong>：AI 仅做前提抽取与白名单参数映射，4 套沙盘所有数字由确定性数学引擎实时算出。</p>
+            <p>3. <strong>动态无损 PNG 导出</strong>：离屏 1080px 宽度画布按实际 <code>IF3|...</code> 编码行数自适应扩展底栏，并在写入时执行回环校验，支持 A/B 双世界参数与代理假设无损导回。</p>
+          </div>
+        </details>
+      </section>
+    </section>
+  </main>
+
+  <footer class="notebook-footer">
+    <span>如果实验室 · 确定性本地计算 + 前提透明度检查（支持与知乎讨论互相印证）</span>
+    <span class="footer-note">教学与机制探索简化模型，不自动构成现实社会因果证明</span>
+  </footer>
+
+  <!-- Modal 1: Claim Composer with Live Semantic Parse Preview -->
+  <dialog id="claim-dialog" class="sketch-dialog" aria-labelledby="claim-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <span class="kicker-ink">第一步 · 命题解析预览</span>
+        <h2 id="claim-dialog-title">输入一条观点，先看前提与结果拆解</h2>
+      </div>
+      <button class="ink-btn ink-btn-icon" data-close-dialog type="button" aria-label="关闭">×</button>
+    </div>
+    <form id="claim-form" class="dialog-body">
+      <label class="field-caption" for="claim-input">贴一句观点或知乎讨论片段（支持最高 300 字命题与 1500 字长段，实时检查条件与结果变量）：</label>
+      <textarea id="claim-input" rows="3" maxlength="1500" placeholder="例如：只要增加工资，大家就不会内卷。 或：食堂排队时播放音乐会让顾客觉得饭更好吃。"></textarea>
+
+      <label class="field-caption" for="claim-source-url-input">选填原讨论链接（自贴观点不会借用系统内置示例链接）：</label>
+      <input type="url" id="claim-source-url-input" placeholder="https://www.zhihu.com/question/...">
+
+      <!-- Live Inspectable Parse Preview inside Composer -->
+      <div class="modal-live-preview" id="modal-live-preview" aria-live="polite"></div>
+
+      <div>
+        <span class="field-caption">测试与教学示例（含“未建模前提/结果”与“需确认代理假设”对比）：</span>
+        <div class="sample-claims" id="sample-claims"></div>
+      </div>
+      <div class="dialog-foot">
+        <button class="ink-btn" data-close-dialog type="button">取消</button>
+        <button class="ink-btn ink-btn-primary" type="submit" id="claim-submit-btn">按此解析进入实验 →</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 2: Import Reproducibility Code -->
+  <dialog id="import-dialog" class="sketch-dialog" aria-labelledby="import-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <span class="kicker-ink">跨设备复现闭环</span>
+        <h2 id="import-dialog-title">导入 IF3 复现码或分享链接</h2>
+      </div>
+      <button class="ink-btn ink-btn-icon" data-close-dialog type="button" aria-label="关闭">×</button>
+    </div>
+    <form id="modal-import-form" class="dialog-body">
+      <label class="field-caption" for="modal-import-input">粘贴导出 PNG 底部打印的多行 <code>IF3|...</code> 复现码（换行/空格会自动拼接）或分享链接：</label>
+      <textarea id="modal-import-input" rows="4" placeholder="IF3|I|6,3,4,0,42|gd<0|sub:0|ck=0e837a8b"></textarea>
+      <p class="dialog-copy">若实验卡在本地开发机 <code>127.0.0.1</code> 导出，其他设备无法访问本机地址，但粘贴完整 <code>IF3</code> 码可 100% 还原命题、参数、种子、判据、锁定前提与 A/B 对照状态。</p>
+      <div class="dialog-foot">
+        <button class="ink-btn" data-close-dialog type="button">取消</button>
+        <button class="ink-btn ink-btn-primary" type="submit">还原该实验 →</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal 3: Compiler / DeepSeek Settings -->
+  <dialog id="ai-dialog" class="sketch-dialog" aria-labelledby="ai-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <span class="kicker-ink">规则与语义编译设置</span>
+        <h2 id="ai-dialog-title">离线编译器与可选大模型连接</h2>
+      </div>
+      <button class="ink-btn ink-btn-icon" data-close-dialog type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="status-banner" id="ai-status-banner">当前运行模式：离线中文规则编译器（免费零外部依赖）</div>
+      <p class="dialog-copy">AI 仅参与提取前提条件、标出未建模变量与编译白名单纯数字参数，且受同一套语义闸门保护。当前默认启用离线规则编译器，不产生任何 API 费用。</p>
+      <p class="dialog-copy">如需体验 DeepSeek 语义编译，可在本机复制 <code>.env.example</code> 为 <code>.env.local</code> 填入密钥后重启服务，或在此填入仅存当前页面内存的临时 Key：</p>
+      <label class="field-caption" for="api-key-input">可选临时 DeepSeek API Key（留空继续使用离线模式）</label>
+      <input type="password" id="api-key-input" placeholder="sk-..." autocomplete="off">
+      <label class="field-caption" for="api-base-input">接口地址</label>
+      <input type="text" id="api-base-input" value="https://api.deepseek.com">
+      <label class="field-caption" for="api-model-input">模型名称（默认 deepseek-flash，可按接口服务商修改）</label>
+      <input type="text" id="api-model-input" value="deepseek-flash" placeholder="deepseek-flash">
+      <div class="dialog-foot">
+        <button class="ink-btn" id="clear-ai-key-btn" type="button">保持离线模式</button>
+        <button class="ink-btn ink-btn-primary" id="save-ai-key-btn" type="button">应用设置</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal 4: Model Boundaries -->
+  <dialog id="assumptions-dialog" class="sketch-dialog" aria-labelledby="assumptions-title">
+    <div class="dialog-head">
+      <div>
+        <span class="kicker-ink">模型透明边界与阈值依据</span>
+        <h2 id="assumptions-title">这套沙盘简化了什么？</h2>
+      </div>
+      <button class="ink-btn ink-btn-icon" data-close-dialog type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body" id="assumptions-body"></div>
+  </dialog>
+
+  <!-- Modal 5: Saved Notes -->
+  <dialog id="notes-dialog" class="sketch-dialog" aria-labelledby="notes-title">
+    <div class="dialog-head">
+      <div>
+        <span class="kicker-ink">保存在本机浏览器</span>
+        <h2 id="notes-title">我的实验笔记夹</h2>
+      </div>
+      <button class="ink-btn ink-btn-icon" data-close-dialog type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body" id="notes-body"></div>
+  </dialog>
+
+  <!-- Modal 6: Accessible Individual Inspector -->
+  <dialog id="inspect-dialog" class="sketch-dialog" aria-labelledby="inspect-title">
+    <div class="dialog-head">
+      <div>
+        <span class="kicker-ink">全员明细 · 键盘与触屏无障碍入口</span>
+        <h2 id="inspect-title">查看并高亮任意个体</h2>
+      </div>
+      <button class="ink-btn ink-btn-icon" data-close-dialog type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="dialog-body" id="inspect-body"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript><div class="noscript">请启用 JavaScript 运行如果实验室。</div></noscript>
+</body>
+</html>

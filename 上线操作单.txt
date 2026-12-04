@@ -1,0 +1,93 @@
+如果实验室封板版：上线与交稿操作单
+生成日期：2026-12-04
+
+已完成的本地准备
+- 已建立独立发布文件夹，封板 JS、样式、引擎、字体与源文件逐字节一致。
+- 已排除 .env.local、审查聊天记录、缓存与截图。
+- 包含 Dockerfile、render.yaml、测试、字体许可与空的 .env.example。
+- 发布目录中的 README 为精简部署说明。
+- 未创建云端仓库，未部署公网，未填写任何真人试测结果。
+
+第 1 步：创建 GitHub 空仓库
+1. 登录 https://github.com/new 。
+2. Owner 选择你自己的账号（当前连接账号为 Enternity07）。
+3. Repository name 填 if-lab，Visibility 建议先选 Private。
+4. 不勾选 README、.gitignore 或 License，创建空仓库。
+5. 将仓库网址发给助手，例如 https://github.com/Enternity07/if-lab 。
+   助手可继续配置发布仓库的 remote 并推送；GitHub 若要求设备授权，由你完成。
+
+第 2 步：上传本次发布副本
+优先由助手推送已准备的本地 Git main 分支。
+若你手动操作，打开发布文件夹中的 PowerShell：
+  git remote add origin https://github.com/Enternity07/if-lab.git
+  git push -u origin main
+这两条命令中的 URL 只在确实创建了该仓库后使用。
+如果提示浏览器授权，在 GitHub 完成登录；不要把密码或访问令牌发到聊天。
+不要重新 git init，也不要从原项目文件夹执行 git add .。
+若采用网页上传，上传发布文件夹里的内容；Dockerfile、render.yaml、server.mjs 必须位于仓库根目录。
+
+第 3 步：连接 Render
+1. 登录 https://dashboard.render.com/ 。
+2. New > Blueprint，授权 GitHub 连接时只选择 if-lab 仓库。
+3. 连接 if-lab，Branch 选 main，Blueprint Path 填 render.yaml。
+4. 检查资源是一个 Docker Web Service，方案为 Free。
+5. 将原项目 .env.local 中 DEEPSEEK_API_KEY 等号后面的值，自己填入 Render 的秘密环境变量字段。
+   不要上传 .env.local，不要贴到聊天，不要写进 render.yaml。
+6. HOST、PORT、DEEPSEEK_MODEL、DEEPSEEK_BASE_URL、TRUST_PROXY、
+   DAILY_COMPILE_LIMIT 已在 render.yaml 中定义，保留配置即可。
+7. 确认没有新增付费资源后，点击页面的 Deploy Blueprint / Apply。
+8. 等到服务显示 Live，复制页面给出的实际 https://...onrender.com 地址。
+   该地址由平台生成，不能提前猜定。将它发给助手继续核验。
+
+第 4 步：公网自动核查
+拿到公网链接后，助手可以完成：
+- 打开首页与 /api/health，确认模型与配置。
+- 核对部署的前端文件与封板提交。
+- 用 docs/REPRODUCTION-CHECK.txt 中的码验证参数、判据与 A/B。
+- 检查 390×844、820×900、1440×900 视口和导出实验卡。
+是否真实在线编译，应以一次有效观点的 source=deepseek 为准；
+aiConfigured=true 只说明配置了 Key，不能单独证明上游可用。
+
+第 5 步：你用手机流量独立复现
+1. 手机关闭 Wi-Fi，用流量打开实际公网地址。
+2. 点“导入复现码”，粘贴 docs/REPRODUCTION-CHECK.txt 中的完整一行码。
+3. 排队实验应还原为两窗口、30% 大单、5 秒间隔、种子 42，
+   方案 1 等待补偿 0 秒，方案 2 为 45 秒。
+4. 点击首批分叉入口，应到第 71 秒、2 位顾客。
+5. 将你的实际结果告诉助手。若失败，记录页面提示原文和机型。
+6. 导出 PNG 并保存一次，确认能在手机相册/下载目录打开。
+这一步需要你的实体手机与流量，不能由桌面尺寸模拟替代。
+
+第 6 步：找 3–5 位首次使用者，各用 5 分钟
+邀请文案（你自行发送）：
+“我做了个把争议观点变成小实验的网页，想请你花 5 分钟独立试用。
+请先选一个主题、做预测、看结果，再只改一项规则并完成下面两道题。
+卡住时直接说出来，不用替我找优点。”
+
+按 docs/USER_TRIAL_PROTOCOL.md 记录。
+- 不先教他们“正确答案”，先让他们独立操作。
+- 记录能否完成预测、找到首批分叉、完成迁移题。
+- 职场主题追加追问：
+  “补贴把终局加班人数从 64 降到 7，为什么仍没达到少于开局 4 人？”
+- 记录他们的回答原话、主要卡点。保留匿名编号即可。
+- 回答与得分由实际体验产生，未完成的项目保留空白。
+- 将匿名记录给助手后，可整理成参赛说明中的真实试测结果。
+
+第 7 步：整理交稿材料
+- 可独立访问的公网链接。
+- GitHub 仓库链接（私有仓库按赛事要求给评审访问权限）。
+- 一张实验卡与完整 IF3 码。
+- 真实试测记录。
+- 2 分钟演示顺序：
+  20 秒说明“可检验的观点草稿纸”；
+  40 秒职场补贴 64→7 与“缓解不等于消退”；
+  30 秒第 1 周首批 8 个工位分叉；
+  20 秒代理假设确认；
+  10 秒展示可复现卡与用户理解变化。
+- 提交前按赛事报名页面当前要求核对字段，不替代实际参赛表单。
+
+免费部署注意
+Render Free Web Service 闲置约 15 分钟会休眠，唤醒可能约 1 分钟。
+路演前提前打开首页与 /api/health 并确认正常。
+本方案不要求安装本机 Docker，也不要求购买域名。
+

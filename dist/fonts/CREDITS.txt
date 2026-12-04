@@ -1,0 +1,13 @@
+OFL font subsets for If Lab. Renamed derivatives, generated for this UI.
+
+editorial.woff2
+Original file: Source Han Serif SC Heavy (TrueType).ttf
+Copyright © 2017 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name 'Source'.
+
+text-regular.woff2
+Original file: Noto Sans SC (TrueType).otf
+© 2014-2020 Adobe (http://www.adobe.com/).
+
+text-bold.woff2
+Original file: Noto Sans SC Bold (TrueType).otf
+© 2014-2020 Adobe (http://www.adobe.com/).

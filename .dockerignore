@@ -1,0 +1,7 @@
+.git
+.env*
+!.env.example
+node_modules
+.taste-skill
+screenshots
+*.log
