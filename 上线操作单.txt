@@ -6,9 +6,9 @@
 - 已排除 .env.local、审查聊天记录、缓存与截图。
 - 包含 Dockerfile、render.yaml、测试、字体许可与空的 .env.example。
 - 发布目录中的 README 为精简部署说明。
-- 未创建云端仓库，未部署公网，未填写任何真人试测结果。
+- 已成功推送至 https://github.com/Enternity07/if-lab ，main 分支。Render 尚未部署，真人试测待完成。
 
-第 1 步：创建 GitHub 空仓库
+第 1 步：创建 GitHub 空仓库（已完成，请跳到第 3 步）
 1. 登录 https://github.com/new 。
 2. Owner 选择你自己的账号（当前连接账号为 Enternity07）。
 3. Repository name 填 if-lab，Visibility 建议先选 Private。
@@ -16,7 +16,7 @@
 5. 将仓库网址发给助手，例如 https://github.com/Enternity07/if-lab 。
    助手可继续配置发布仓库的 remote 并推送；GitHub 若要求设备授权，由你完成。
 
-第 2 步：上传本次发布副本
+第 2 步：上传本次发布副本（已完成，下面命令仅供参考，无需重复执行）
 优先由助手推送已准备的本地 Git main 分支。
 若你手动操作，打开发布文件夹中的 PowerShell：
   git remote add origin https://github.com/Enternity07/if-lab.git
