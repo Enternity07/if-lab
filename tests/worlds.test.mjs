@@ -34,6 +34,42 @@ import {
 import { exportSketchCardPNG } from '../dist/sketch.mjs';
 import { normalizeConfig, encodeExperiment } from '../dist/engine.mjs';
 
+test('confirmed proxy requests carry the exact signed delta contract and still reject upstream threshold drift', async () => {
+  for (const [text, op, threshold] of [
+    ['算法推荐越精准，我们这个社区的网友越容易陷入信息茧房。', '>=', 0.05],
+    ['算法推荐越精准，大家越不容易陷入信息茧房。', '<=', -0.05],
+  ]) {
+    let receivedPlan;
+    const request = async drift => compileWithAdapter({
+      mode: 'claim', text, worldId: 'echo', currentParams: WORLDS[1].defaults,
+      customApiKey: 'mock-key', allowConfirmedProxy: true, strictRemote: true,
+      fetchImpl: async (_url, init) => {
+        const messages = JSON.parse(init.body).messages;
+        receivedPlan = JSON.parse(messages.at(-1).content.split('\n').at(-1));
+        assert.equal(receivedPlan.predicate.kind, 'comparative');
+        assert.equal(receivedPlan.predicate.controlKey, 'homophily');
+        assert.equal(receivedPlan.predicate.op, op);
+        assert.equal(receivedPlan.predicate.threshold, threshold);
+        assert.equal(receivedPlan.predicate.lowValue, 25);
+        assert.equal(receivedPlan.predicate.highValue, 85);
+        assert.equal(receivedPlan.params.bridgeRate, 0);
+        assert.equal(receivedPlan.premises.locked.bridgeRate, 0);
+        const responsePlan = structuredClone(receivedPlan);
+        if (drift) responsePlan.predicate.threshold = threshold > 0 ? 0.44 : -0.44;
+        return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(responsePlan) } }] }) };
+      },
+    });
+    const valid = await request(false);
+    assert.equal(valid.ok, true);
+    assert.equal(valid.claimSpec.predicate.threshold, threshold);
+    const wrong = await request(true);
+    assert.equal(wrong.ok, false);
+    assert.equal(wrong.semanticContractRejected, true);
+    const unconfirmed = buildDeepSeekMessages({ mode: 'claim', text, confirmedProxy: false });
+    assert.ok(!unconfirmed.at(-1).content.includes('模式=已确认代理'));
+  }
+});
+
 test('normalizeConfig ignores null and empty string instead of clamping to minimum', () => {
   const cfg = normalizeConfig({ servers: null, seed: '', longRatio: undefined });
   assert.equal(cfg.servers, 2);
